@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Organizá una búsqueda laboral simulada. Evaluá requisitos, mové tarjetas y practicá el seguimiento sin crear una cuenta.">
+<title>Oficina abierta · Kanban</title>
+<link rel="stylesheet" href="./board.css">
+<script type="module" src="./board.js"></script>
+</head>
+<body>
+<header><div class="container top">
+<a href="/" class="back" id="back"></a>
+<div class="brand"><svg viewBox="0 0 36 36" width="33" height="33" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#213f36"/><path fill="#ccfa88" d="M8 10h5v16H8zm8 0h5v10h-5zm8 0h5v13h-5z"/></svg>Oficina abierta</div>
+<div class="actions"><button id="lang"></button><button id="reset"></button></div>
+</div></header>
+<main class="container">
+<div class="hero"><div><div class="eyebrow" id="demo"></div><h1 id="title"></h1><p id="hint"></p></div><div class="launch"><button id="tour"></button><button id="new" class="primary"></button></div></div>
+<section class="tools">
+<div class="switch"><button id="kanban"></button><button id="list"></button></div>
+<label class="search"><span id="magnify"></span><input type="search" id="query" maxlength="100"></label>
+<select id="filter"></select><button id="prefs"></button>
+</section>
+<div class="board" id="board"></div>
+<footer><span id="privacy"></span><div class="actions"><a href="https://github.com/Gerodrix/oficina-abierta/blob/main/docs/CASE-STUDY.md" id="case"></a><a href="https://github.com/Gerodrix/oficina-abierta">GitHub ↗</a><button id="about"></button></div></footer>
+</main>
+<dialog id="modal" aria-labelledby="modal-title"><div class="modalbar"><h2 id="modal-title"></h2><button id="close">×</button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+</body></html>
