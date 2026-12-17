@@ -1,2 +1,12 @@
 <!doctype html>
-<html lang="es"><title>Oficina Abierta</title><p>Prototipo local de evaluación de avisos.</p></html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oficina abierta · Evaluador de vacantes</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+<header><div class="wrap bar"><div class="brand"><svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#2858df"/><path d="M8 26V10h8v16zm12 0V10l8 4v12z" fill="white"/><path d="M20 10v16h-4V10z" fill="#a6c5ff"/></svg>Oficina abierta</div><span class="demo">Demo local</span><button id="reset">↺ &nbsp;Restablecer</button></div></header>
+<main class="wrap"><div class="bar intro"><div><h1>Evaluador de vacantes</h1><p>Compará los requisitos del aviso con tu disponibilidad.</p></div><button id="new" class="primary">＋ &nbsp;Analizar aviso</button></div>
+<section class="prefs"><div><small>PERFIL DE EJEMPLO</small><strong>Alex Vega <span>·</span> Argentina <span>·</span> Inglés B2</strong></div><div class="control"><b>Máximo de días en oficina por semana</b><div id="days" role="group" aria-label="Días en oficina"></div></div></section>
+<div class="layout"><section class="panel list"><div class="bar heading"><h2>Vacantes <span id="count"></span></h2><select id="filter" aria-label="Filtrar por prioridad"><option value="">Todas</option><option value="0">Recomendadas</option><option value="1">Posibles</option><option value="2">Baja prioridad</option></select></div><div id="jobs"></div></section>
+<section class="panel detail" id="detail" aria-label="Evaluación"></section></div>
+<footer>Datos de ejemplo · Las reglas pueden omitir requisitos. Revisá siempre el aviso original.</footer></main>
+<dialog id="modal"><form id="add"><div class="bar"><h2>Analizar aviso</h2><button type="button" id="close" aria-label="Cerrar">✕</button></div><p>Usá texto público o ficticio. Los cambios se pierden al reiniciar el servidor.</p><label>Empresa<input required name="company" maxlength="65"></label><label>Puesto<input required name="title" maxlength="100"></label><label>Descripción en español o inglés<textarea name="body" maxlength="8000" rows="6" required></textarea></label><div class="bar"><button id="example" type="button">Cargar ejemplo</button><button class="primary">Analizar y guardar</button></div><p id="error" role="alert"></p></form></dialog>
+<div id="toast" role="status"></div></html>
