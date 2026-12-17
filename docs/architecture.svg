@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 318" role="img" aria-labelledby="t d">
+<title id="t">Oficina abierta · Dos entornos independientes</title>
+<desc id="d">En la demo, el navegador ejecuta reglas sobre ejemplos ficticios. En la oficina privada, Python y n8n procesan avisos y el seguimiento requiere evidencia.</desc>
+<rect width="1040" height="318" rx="24" fill="#153c34"/>
+<g font-family="system-ui,sans-serif" fill="#fff">
+<text x="34" y="47" font-size="25" font-weight="700">Oficina abierta</text>
+<text x="1004" y="46" font-size="16" text-anchor="end" fill="#d6e3dc">Dos entornos independientes</text>
+<path d="M34 70H1006M34 187H1006" stroke="#487166"/>
+<g font-size="18" font-weight="600"><text x="34" y="123" fill="#d3f99d">Demo pública</text><text x="34" y="239">Oficina privada</text></g>
+<g fill="#c7dad3" font-size="15"><text x="34" y="148">Navegador</text><text x="34" y="264">Equipo local</text></g>
+<path d="M460 127h30m-7-6 7 6-7 6m236-6h30m-7-6 7 6-7 6M460 243h30m-7-6 7 6-7 6m236-6h30m-7-6 7 6-7 6" fill="none" stroke="#b8d0c8" stroke-width="2"/>
+<g fill="#d3f99d"><rect x="223" y="91" width="225" height="73" rx="12"/><rect x="502" y="91" width="205" height="73" rx="12"/><rect x="762" y="91" width="244" height="73" rx="12"/></g>
+<g fill="#f1f6f2"><rect x="223" y="207" width="225" height="73" rx="12"/><rect x="502" y="207" width="205" height="73" rx="12"/><rect x="762" y="207" width="244" height="73" rx="12"/></g>
+<g fill="#153c34" text-anchor="middle" font-size="17" font-weight="600">
+<text x="335" y="121">Avisos ficticios</text><text x="605" y="121">Reglas ES / EN</text><text x="884" y="121">Kanban interactivo</text>
+<text x="335" y="237">Fuentes y alertas</text><text x="605" y="237">Revisión humana</text><text x="884" y="237">Seguimiento</text>
+<g font-size="15" font-weight="400"><text x="335" y="144">Sin cuentas</text><text x="605" y="144">JavaScript</text><text x="884" y="144">localStorage</text>
+<text x="335" y="260">Python + n8n</text><text x="605" y="260">Versión del CV</text><text x="884" y="260">SQLite + comprobante</text></g></g></g></svg>
