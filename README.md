@@ -8,6 +8,20 @@
 
 Este proyecto personal nació al intentar responder tres preguntas durante una búsqueda laboral. ¿Qué condición me perdí al leer el título? ¿Ya vi este aviso? ¿Tengo evidencia de que la postulación salió? El desarrollo y la documentación contaron con asistencia de IA.
 
+## Usarla para tu búsqueda
+
+Descargá el ZIP de GitHub y extraelo, o cloná el repositorio. Con Python 3.10 o superior, desde la carpeta del proyecto ejecutá
+
+```sh
+python3 -B app.py --local
+```
+
+En Windows también podés usar `py -3 -B app.py --local`. Abrí [tu evaluador](http://127.0.0.1:4337/). Usá **Analizar aviso**, pegá empresa, puesto y descripción pública, ajustá los días presenciales y guardá tu seguimiento. Cerrá con Ctrl+C y repetí el comando para continuar. No requiere Node, Docker, cuentas ni claves.
+
+El modo personal empieza vacío. Guarda vacantes, estado, última nota y preferencias en `.oficina-abierta/vacantes.sqlite3` dentro de tu carpeta de usuario. Antes de copiar, restaurar o borrar esa base, cerrá el programa. Es SQLite sin cifrado propio. Usalo en una cuenta del sistema de confianza. No pegues credenciales, documentos de identidad ni datos privados de terceros. La base queda fuera del repositorio.
+
+Las reglas de referencia suponen Argentina e inglés B2. El estado Enviada exige anotar evidencia y es una declaración manual. No verifica el buzón. La edición pública no conecta con Gmail ni importa automáticamente avisos. Las dos demos siguen funcionando sin alterar tus fichas.
+
 ## Qué podés probar
 
 - **Analizar un aviso.** Compará requisitos en español o inglés con un perfil ficticio de Argentina, inglés B2 y disponibilidad configurable. La ficha resalta las frases relevantes.
@@ -16,7 +30,7 @@ Este proyecto personal nació al intentar responder tres preguntas durante una b
 
 No necesitás cuenta, clave de API ni acceso al correo. Usá ejemplos ficticios. Quien comparta tu perfil del navegador también podría ver los cambios.
 
-## Dos implementaciones que se pueden ejecutar
+## Demos para explorar sin guardar datos reales
 
 | | Kanban web | Prototipo local |
 |---|---|---|
@@ -30,7 +44,7 @@ El [sistema operativo privado](docs/CASE-STUDY.md#sistema-privado) usa integraci
 
 ## Ejecutar desde una copia limpia
 
-Desde la raíz, con Python 3.10 o superior y sin instalar paquetes, elegí uno de los siguientes comandos.
+Para usar las demos, desde la raíz, con Python 3.10 o superior y sin instalar paquetes, elegí uno de los siguientes comandos.
 
 ```sh
 # Kanban de portfolio
