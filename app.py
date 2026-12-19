@@ -1,4 +1,6 @@
-"""Demo local. Cada arranque crea una base independiente en memoria."""
+"""Evaluador sin servicios externos. El modo personal persiste en SQLite."""
+import argparse
+import os
 import hashlib
 import json
 import re
@@ -62,17 +64,26 @@ def classify(body, limit):
 
 
 class Desk:
-    def __init__(self):
-        self.db = sqlite3.connect(':memory:')
+    def __init__(self, path=None):
+        self.personal = path is not None
+        self.db = sqlite3.connect(path if self.personal else ':memory:')
         self.db.executescript("""
         PRAGMA user_version=1;
-        CREATE TABLE jobs(id INTEGER PRIMARY KEY, company TEXT, title TEXT, body TEXT, fingerprint TEXT UNIQUE);
-        CREATE TABLE settings(id INTEGER PRIMARY KEY CHECK(id=1), days INTEGER CHECK(days BETWEEN 0 AND 5));
+        CREATE TABLE IF NOT EXISTS jobs(id INTEGER PRIMARY KEY, company TEXT, title TEXT, body TEXT, fingerprint TEXT UNIQUE);
+        CREATE TABLE IF NOT EXISTS settings(id INTEGER PRIMARY KEY CHECK(id=1), days INTEGER CHECK(days BETWEEN 0 AND 5));
         """)
-        self.reset()
+        self.db.execute("CREATE TABLE IF NOT EXISTS stages(job INTEGER PRIMARY KEY, stage TEXT, note TEXT)")
+        if self.personal:
+            with self.db:
+                self.db.execute('INSERT OR IGNORE INTO settings VALUES(1,1)')
+        else:
+            self.reset()
 
     def reset(self):
+        if self.personal:
+            raise ValueError('El modo personal no admite restablecer la demo.')
         with self.db:
+            self.db.execute('DELETE FROM stages')
             self.db.execute('DELETE FROM jobs')
             self.db.execute('INSERT OR REPLACE INTO settings VALUES(1,1)')
             for example in EXAMPLES:
@@ -85,7 +96,7 @@ class Desk:
         before = self.db.execute('SELECT id FROM jobs WHERE fingerprint=?',(key,)).fetchone()
         if before:
             return before[0], True
-        if self.db.execute('SELECT count(*) FROM jobs').fetchone()[0]>=50:
+        if not self.personal and self.db.execute('SELECT count(*) FROM jobs').fetchone()[0]>=50:
             raise ValueError('Límite de la demo alcanzado. Restablecé los ejemplos.')
         cur = self.db.execute('INSERT INTO jobs(company,title,body,fingerprint) VALUES(?,?,?,?)',(company.strip(),title.strip(),body.strip(),key))
         return cur.lastrowid, False
@@ -103,11 +114,23 @@ class Desk:
                 self.db.execute('UPDATE settings SET days=?',(n,))
             elif path=='/add':
                 focus, duplicate=self.add(*(payload.get(k) for k in ('company','title','body')))
+            elif path=='/stage' and self.personal:
+                focus=payload.get('id')
+                stage=payload.get('stage')
+                note=payload.get('note','')
+                if type(focus)!=int or not 1<=focus<=2**63-1 or not self.db.execute('SELECT 1 FROM jobs WHERE id=?',(focus,)).fetchone():
+                    raise ValueError('No se encontró la ficha.')
+                if stage not in ('Pendiente','Preparada','Enviada','Entrevista','Cerrada') or not isinstance(note,str) or len(note)>500:
+                    raise ValueError('Estado o nota inválidos.')
+                if stage=='Enviada' and not note.strip():
+                    raise ValueError('Anotá la confirmación del envío.')
+                self.db.execute('INSERT OR REPLACE INTO stages VALUES(?,?,?)',(focus,stage,note.strip()))
             elif path!='/state':
                 raise ValueError('Acción desconocida.')
         limit=self.db.execute('SELECT days FROM settings').fetchone()[0]
-        return dict(limit=limit,focus=focus,duplicate=duplicate,jobs=[
-            dict(id=i,company=c,title=t,body=b,**classify(b,limit))
+        stages={i:(s,n) for i,s,n in self.db.execute('SELECT * FROM stages')}
+        return dict(personal=self.personal,limit=limit,focus=focus,duplicate=duplicate,jobs=[
+            dict(id=i,company=c,title=t,body=b,stage=stages.get(i,("Pendiente",""))[0],note=stages.get(i,("",""))[1],**classify(b,limit))
             for i,c,t,b in self.db.execute('SELECT id,company,title,body FROM jobs ORDER BY id')])
 
 
@@ -158,7 +181,17 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser(description='Evaluador de vacantes local')
+    parser.add_argument('--local',action='store_true',help='Guardar mis fichas en una base privada en mi carpeta de usuario')
+    args=parser.parse_args()
+    path=None
+    if args.local:
+        os.umask(0o077)
+        folder=Path.home()/'.oficina-abierta'
+        folder.mkdir(mode=0o700,exist_ok=True)
+        path=folder/'vacantes.sqlite3'
+        print('Datos personales en',path,flush=True)
     with HTTPServer(('127.0.0.1',4337),Handler) as server:
-        server.desk=Desk()
+        server.desk=Desk(path)
         print('Oficina abierta · http://127.0.0.1:4337/',flush=True)
         server.serve_forever()
