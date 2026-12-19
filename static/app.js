@@ -29,6 +29,7 @@ async function update(path,payload){
       notice(data.duplicate?'Aviso repetido · Abrimos la ficha existente':'Vacante analizada');
     }
     if(path==='/reset')notice('Ejemplos restablecidos');
+    if(path==='/stage')notice('Seguimiento guardado en tu equipo.');
     if(path==='/limit')notice('Nuevo resultado · '+labels[data.jobs.find(j=>j.id===selected).rank]);
   }catch(e){
     if($('modal').open)$('error').textContent=e.message;
@@ -43,6 +44,15 @@ function identity(j,compact){
   return [logo,name,el('span',labels[j.rank],'badge tier'+j.rank)];
 }
 function render(){
+  if(state.personal){
+    document.querySelector('.demo').textContent='Uso personal';
+    document.querySelector('.prefs small').textContent='REGLAS DE REFERENCIA';
+    document.querySelector('.prefs strong').textContent='Argentina · Inglés B2';
+    document.querySelector('footer').textContent='Guardado en tu equipo · Verificá cada aviso. La aplicación no envía correos.';
+    document.querySelector('#add p').textContent='Pegá solo texto público del aviso. Los cambios se guardan en tu equipo.';
+    $('reset').hidden=true;
+    $('example').hidden=true;
+  }
   for(const button of $('days').children)button.setAttribute('aria-pressed',String(+button.value===state.limit));
   const jobs=state.jobs.filter(j=>!$('filter').value||j.rank===+$('filter').value);
   $('count').textContent=jobs.length;
@@ -53,8 +63,8 @@ function render(){
   detail.replaceChildren();
   if(download)URL.revokeObjectURL(download);
   if(!job){
-    list.append(el('p','Sin resultados para este filtro.','empty'));
-    detail.append(el('p','Elegí otra prioridad para ver las vacantes.'));
+    list.append(el('p',state.jobs.length?'Sin resultados para este filtro.':'Agregá tu primer aviso para empezar.','empty'));
+    detail.append(el('p',state.jobs.length?'Elegí otra prioridad para ver las vacantes.':'Usá Analizar aviso y pegá el texto de una oferta.'));
     return;
   }
   selected=job.id;
@@ -62,6 +72,7 @@ function render(){
     const row=el('button',undefined,'row');
     row.setAttribute('aria-current',String(j.id===selected));
     row.append(...identity(j,true));
+    if(state.personal)row.querySelector('.caption').textContent+=' · '+j.stage;
     row.onclick=()=>{
       selected=j.id;render();
       list.querySelector('[aria-current=true]').focus({preventScroll:true});
@@ -97,7 +108,26 @@ function render(){
   const copy=el('button','Probar duplicado');
   copy.onclick=()=>update('/add',{company:job.company,title:job.title,body:job.body});
   bottom.append(copy);
-  if(!job.manual){
+  if(state.personal){
+    copy.remove();
+    const stage=el('select');
+    stage.setAttribute('aria-label','Estado de la postulación');
+    for(const name of ['Pendiente','Preparada','Enviada','Entrevista','Cerrada']){
+      stage.append(new Option(name,name,false,name===job.stage));
+    }
+    const note=el('textarea');
+    note.setAttribute('aria-label','Próximo paso o comprobante');
+    note.placeholder='Próximo paso o comprobante, sin claves ni datos sensibles';
+    note.value=job.note;
+    note.maxLength=500;
+    const save=el('button','Guardar seguimiento','primary');
+    save.onclick=()=>{
+      if(stage.value==='Enviada'&&!note.value.trim()){notice('Anotá el comprobante antes de marcar el envío.');note.focus();return;}
+      update('/stage',{id:job.id,stage:stage.value,note:note.value});
+    };
+    detail.append(el('h3','Seguimiento personal'),stage,note);
+    bottom.append(save);
+  } else if(!job.manual){
     const link=el('a','↓  Descargar CV de ejemplo');
     const qa=/qa|test/i.test(job.title);
     const sample=['ALEX VEGA · PERFIL FICTICIO','Argentina | alex@example.invalid | Inglés B2','Puesto objetivo: '+job.title,'',qa?'QA manual · Casos de prueba y reportes de errores':'Soporte técnico · Atención de tickets y SQL','','Proyecto de práctica',qa?'Diseñé casos de prueba para validar el registro y la recuperación de acceso en una tienda de ejemplo.':'Clasifiqué consultas de usuarios y documenté cómo resolver errores de acceso en una mesa de ayuda simulada.','','Material demostrativo. Sin validez para una postulación real.'];
