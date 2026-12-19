@@ -84,3 +84,26 @@ class Demo(unittest.TestCase):
         for text in ['Inglés C1 no es obligatorio','No se requiere inglés C1','No C1 English required']:
             self.assertEqual(classify('Remoto. '+text,1)['rank'],0)
         self.assertEqual(classify('Remote. English C1 is not required. English fluency required.',1)['rank'],1)
+
+class Personal(unittest.TestCase):
+    def test_reopen(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/'jobs.sqlite3'
+            desk=Desk(path)
+            self.assertEqual(desk.action('/state',{})['jobs'],[])
+            desk.action('/add',dict(company='Acme',title='QA',body='Remote'))
+            with self.assertRaises(ValueError):
+                desk.action('/stage',dict(id=1,stage='Enviada'))
+            desk.action('/stage',dict(id=1,stage='Enviada',note='Recibo de ejemplo'))
+            desk.action('/limit',dict(days=3))
+            desk.db.close()
+            desk=Desk(path)
+            self.addCleanup(desk.db.close)
+            with self.assertRaises(ValueError):
+                desk.action('/reset',{})
+            data=desk.action('/state',{})
+            self.assertEqual(data['limit'],3)
+            self.assertEqual(data['jobs'][0]['note'],'Recibo de ejemplo')
+            self.assertEqual(data['jobs'][0]['stage'],'Enviada')
